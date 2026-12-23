@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DIVYAYUDDH: The Age of Divine Wars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Cinematic Title & Darshan Screen -->
+  <div id="menuOverlay" class="overlay">
+    <div class="menu-top">
+      <div class="brand">
+        <span class="om-badge">ॐ</span>
+        <div>
+          <h1>DIVYAYUDDH</h1>
+          <p class="subtitle">THE AGE OF DIVINE WARS</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="audioToggleBtn" class="pill-btn" title="Toggle Music & SFX">🔊 Audio ON</button>
+        <button id="howToBtn" class="pill-btn">❓ Controls</button>
+      </div>
+    </div>
+
+    <div class="menu-bottom">
+      <div class="deity-panel glass">
+        <div class="panel-label">CHOOSE YOUR DEITY (LIVE 3D DARSHAN)</div>
+        <div id="deityCards" class="deity-cards"></div>
+        <div class="selected-info">
+          <div>
+            <h2 id="selectedName">MAA DURGA</h2>
+            <p id="selectedTitle">Adi Parashakti • Dashabhuja Warrior</p>
+          </div>
+          <div id="selectedRole" class="role-tag">Balanced / Combo Master</div>
+        </div>
+      </div>
+
+      <div class="launch-panel glass">
+        <div class="panel-label">CAMPAIGN CHAPTER</div>
+        <div id="chapterPreview" class="chapter-preview">
+          <div class="ch-num">CHAPTER I</div>
+          <div class="ch-title">Vindhya's Wrath: Mahishasura</div>
+          <div class="ch-desc">Parry the Buffalo Demon's crimson charges & unleash Adi-Shakti!</div>
+        </div>
+        <button id="playBtn" class="gold-btn">⚔ BEGIN CAMPAIGN</button>
+        <div class="quick-hint">
+          <span>WASD Move</span> • <span>J/LMB Light</span> • <span>K/RMB Heavy</span> • <span>F Parry</span> • <span>Space Dash</span> • <span>R Ultimate</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Dialogue / Tutorial Banner -->
+  <div id="storyOverlay" class="overlay hidden">
+    <div class="story-box glass">
+      <div class="story-speaker" id="storySpeaker">NARRATOR</div>
+      <div class="story-text" id="storyText"></div>
+      <div class="story-footer">
+        <span class="story-tip" id="storyTip">TIP: Wait for the RED FLASH on the boss, then press [F] to PARRY!</span>
+        <button id="storyContinueBtn" class="gold-btn small">ENTER BATTLE →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Combat HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Boss Bar -->
+    <div class="boss-hud">
+      <div class="boss-header">
+        <span id="bossName">MAHISHASURA</span>
+        <span id="bossPhaseTag" class="phase-tag">PHASE I</span>
+      </div>
+      <div class="bar-bg boss-bar-bg">
+        <div id="bossHpFill" class="bar-fill boss-hp"></div>
+      </div>
+      <div class="bar-bg stagger-bar-bg">
+        <div id="bossStaggerFill" class="bar-fill boss-stagger"></div>
+      </div>
+      <div class="stagger-label">STANCE BREAK (PARRY &amp; HEAVY ATTACKS)</div>
+    </div>
+
+    <!-- Parry / Telegraph Callout -->
+    <div id="combatCallout" class="callout hidden">PARRY!</div>
+    <div id="comboCounter" class="combo-counter hidden">
+      <span id="comboNum">0</span>
+      <span class="combo-lbl">HIT COMBO</span>
+    </div>
+
+    <!-- Live Interactive Objective Hint -->
+    <div id="coachHint" class="coach-hint">
+      <span id="coachText">Attack with <b>J / Click</b> • Break guard with <b>K</b></span>
+    </div>
+
+    <!-- Bottom Player HUD -->
+    <div class="player-hud">
+      <div class="player-card glass">
+        <div class="p-top">
+          <span id="playerHudName">MAA DURGA</span>
+          <span id="chapterBadge" class="ch-badge">CH I</span>
+        </div>
+        <div class="bar-row">
+          <span class="lbl">HP</span>
+          <div class="bar-bg"><div id="playerHpFill" class="bar-fill player-hp"></div></div>
+        </div>
+        <div class="bar-row">
+          <span class="lbl">STAM</span>
+          <div class="bar-bg"><div id="playerStamFill" class="bar-fill player-stam"></div></div>
+        </div>
+        <div class="bar-row">
+          <span class="lbl">TEJAS</span>
+          <div class="bar-bg"><div id="playerTejasFill" class="bar-fill player-tejas"></div></div>
+        </div>
+      </div>
+
+      <div class="action-hints">
+        <div class="key-chip" data-action="light"><b>J</b><span>Light</span></div>
+        <div class="key-chip" data-action="heavy"><b>K</b><span>Heavy</span></div>
+        <div class="key-chip" data-action="parry"><b>F</b><span>Parry</span></div>
+        <div class="key-chip" data-action="dash"><b>SPC</b><span>Dash</span></div>
+        <div class="key-chip ult-chip" data-action="ult" id="ultChip"><b>R</b><span>Astra</span></div>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touchControls" class="touch-controls">
+      <div class="touch-left">
+        <button class="t-btn" data-key="KeyW">▲</button>
+        <div class="t-row">
+          <button class="t-btn" data-key="KeyA">◀</button>
+          <button class="t-btn" data-key="KeyS">▼</button>
+          <button class="t-btn" data-key="KeyD">▶</button>
+        </div>
+      </div>
+      <div class="touch-right">
+        <button class="t-btn gold" data-action="light">J</button>
+        <button class="t-btn" data-action="heavy">K</button>
+        <button class="t-btn cyan" data-action="parry">F</button>
+        <button class="t-btn" data-action="dash">SPC</button>
+        <button class="t-btn ult" data-action="ult">R</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory / Chapter Clear / Defeat Modal -->
+  <div id="endOverlay" class="overlay hidden">
+    <div class="end-box glass">
+      <h2 id="endTitle">VICTORY</h2>
+      <p id="endSubtitle">Dharma prevails across the realm.</p>
+      <div class="end-stats" id="endStats"></div>
+      <div class="end-buttons">
+        <button id="nextChapterBtn" class="gold-btn">NEXT CHAPTER →</button>
+        <button id="retryBtn" class="pill-btn">↻ Retry</button>
+        <button id="menuReturnBtn" class="pill-btn">Deity Select</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls Help Modal -->
+  <div id="helpModal" class="overlay hidden">
+    <div class="help-box glass">
+      <h2>HOW TO WIN (NO BUTTON MASHING)</h2>
+      <ul>
+        <li><b>Move:</b> WASD or Arrow Keys</li>
+        <li><b>Light Combo (J / Left Click):</b> Fast 3-hit chain, builds Tejas</li>
+        <li><b>Heavy Strike (K / Right Click):</b> Breaks boss stance &amp; deals bonus damage to staggered bosses</li>
+        <li><b>Divine Parry (F / C):</b> Press right when the boss flashes <b>GOLD/RED</b> to stun them &amp; restore Tejas!</li>
+        <li><b>Astral Dash (Space):</b> Dodge shockwaves &amp; unblockable crimson slams (uses Stamina)</li>
+        <li><b>Maha-Astra Ultimate (R):</b> When Tejas bar is full, unleash your deity's signature cinematic blast!</li>
+      </ul>
+      <button id="closeHelpBtn" class="gold-btn small">GOT IT</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
